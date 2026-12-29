@@ -1,0 +1,7 @@
+{
+  "description": "Repeated fixed-vs-adaptive relay simulation",
+  "energy_warning": "Illustrative model estimates only; not measured UAV energy or battery drain.",
+  "randomness": "Reproducible seeds; independent trials; same source bits per paired strategy/trial.",
+  "raw_trials": 480,
+  "summary_rows": 8
+}

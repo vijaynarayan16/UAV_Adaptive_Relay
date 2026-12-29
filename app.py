@@ -312,7 +312,6 @@ HTML_TEMPLATE = """
         async function runSimulation() {
             const btn = document.getElementById('runBtn');
             const loader = document.getElementById('loader');
-            const resultsSection = document.getElementById('resultsSection');
             btn.disabled = true;
             btn.classList.add('opacity-50');
             loader.classList.remove('hidden');
@@ -331,6 +330,10 @@ HTML_TEMPLATE = """
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(payload)
                 });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(`Server error (${res.status}): ${errText.slice(0, 120)}`);
+                }
                 const data = await res.json();
 
                 if (data.status === 'success') {
@@ -355,9 +358,11 @@ HTML_TEMPLATE = """
                     document.getElementById('plainEntropyBadge').innerText = 'H: ' + data.metrics.entropy_plain.toFixed(2);
                     document.getElementById('encEntropyBadge').innerText = 'H: ' + data.metrics.entropy_enc.toFixed(4);
                     document.getElementById('ssimBadge').innerText = 'SSIM: ' + data.metrics.ssim.toFixed(4);
+                } else {
+                    alert('Simulation error: ' + (data.message || 'Unknown error'));
                 }
             } catch (err) {
-                alert('Simulation error: ' + err);
+                alert('Simulation error: ' + err.message);
             } finally {
                 btn.disabled = false;
                 btn.classList.remove('opacity-50');
@@ -398,6 +403,11 @@ def index():
     return render_template_string(HTML_TEMPLATE)
 
 
+@app.route('/favicon.ico')
+def favicon():
+    return '', 204
+
+
 @app.route('/api/health')
 def health():
     return jsonify({"status": "healthy", "service": "uav-recon-cryptosystem"})
@@ -422,7 +432,7 @@ def simulate():
     else:
         num_clusters, num_relays = 1, 1
 
-    # Generate synthetic reconnaissance target (128x128 for rapid interactive web responses)
+    # Generate synthetic reconnaissance target (48x48 for fast web response on Render)
     res = 48
     seed_map = {'airfield_552': 552, 'hangar_550': 550, 'runway_17': 17}
     target_seed = seed_map.get(target, 552)
@@ -441,7 +451,6 @@ def simulate():
 
     if coding_type == 'ldpc':
         ldpc = IrregularLDPCCodec(n=1200, k=600, max_iter=20)
-        n_blocks = len(cipher_bits) // ldpc.k
         rem = len(cipher_bits) % ldpc.k
         pad_len = (ldpc.k - rem) if rem != 0 else 0
         padded_bits = np.pad(cipher_bits, (0, pad_len), 'constant')
@@ -456,11 +465,11 @@ def simulate():
 
     # 3. UAV Multi-Hop Channel
     fanet = UAVRelayNetwork(num_clusters=num_clusters, drones_per_cluster=num_relays)
-    routing_report = None
     if num_clusters == 1 and num_relays == 1:
         rx_symbols = fanet.transmit_los(tx_symbols, snr_db)
         routing_report = {
-            "selected_count": 1, "available_count": 1,
+            "selected_count": 1,
+            "available_count": 1,
             "estimated_energy_mj": 0.0,
             "mean_selected_battery_percent": 100.0,
         }

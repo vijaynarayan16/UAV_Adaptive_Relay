@@ -165,3 +165,5 @@ python benchmark_adaptive_routing.py --trials 30 --bits 20000 --out results/adap
 
 The checked-in `results/adaptive_routing/` directory contains the raw trial CSV, per-SNR summary CSV, plots, metadata and `EXPERIMENT_REPORT.md`. In this run, adaptive routing reduced the illustrative energy estimate but produced higher mean BER at most tested SNR points. This is an observed energy/reliability trade-off, not evidence that adaptive routing is universally superior. The energy model and relay-state inputs are simulated, not measured UAV telemetry.
 "# UAV_Adaptive_Relay" 
+#   U A V _ A d a p t i v e _ R e l a y  
+ 
